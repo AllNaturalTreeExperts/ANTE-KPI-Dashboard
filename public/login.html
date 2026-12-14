@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · KPI Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow+Semi+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css"></head>
+<body>
+<div class="bar"><img src="logo.png" alt="All Natural Tree Experts"></div>
+<main><div class="card narrow">
+  <h1>KPI Dashboard sign in</h1>
+  <form id="f">
+    <label>Email<input type="email" id="email" autocomplete="username" required></label>
+    <label>Password<input type="password" id="pw" autocomplete="current-password" required></label>
+    <div class="msg" id="msg" role="alert"></div>
+    <button class="primary">Sign in</button>
+  </form>
+  <p class="sub" style="margin-top:18px">No login yet? Ask the account owner to add you.</p>
+</div></main>
+<script>
+const msg=t=>{document.getElementById("msg").textContent=t||""};
+document.getElementById("f").addEventListener("submit",async e=>{e.preventDefault();msg("");
+  const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({email:document.getElementById("email").value,password:document.getElementById("pw").value})});
+  const j=await r.json().catch(()=>({}));if(r.ok)location.href="/";else msg(j.message||"Sign in failed.")});
+</script>
+</body></html>

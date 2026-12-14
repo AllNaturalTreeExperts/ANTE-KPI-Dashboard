@@ -1,0 +1,36 @@
+# Render blueprint: one web service and one Postgres database, the same shape as the Call Desk.
+# In Render choose New > Blueprint and point it at this repository. Render will ask for the values marked sync: false.
+services:
+  - type: web
+    name: ante-kpi-dashboard
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kpi-dashboard-db
+          property: connectionString
+      - key: OWNER_EMAIL
+        sync: false
+      - key: OWNER_PASSWORD
+        sync: false
+      - key: SINGLEOPS_EMAIL
+        sync: false
+      - key: SINGLEOPS_PASSWORD
+        sync: false
+      - key: SYNC_MINUTES
+        value: "30"
+      - key: TIME_ZONE
+        value: America/New_York
+      - key: EXCLUDE_CLIENTS
+        value: Brian Test
+databases:
+  - name: kpi-dashboard-db
+    plan: basic-256mb

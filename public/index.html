@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI Dashboard · All Natural Tree Experts</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"></head>
+<body>
+<header class="topbar"><div class="wrap topin">
+  <img class="logo" src="logo.png" alt="All Natural Tree Experts">
+  <span class="slogan">LEAVE IT BETTER!<i></i></span>
+  <nav id="nav" aria-label="Sections">
+    <button data-tab="sales" aria-selected="true">Sales</button>
+    <button data-tab="phc" aria-selected="false">Plant Health Care</button>
+    <button data-tab="ops" aria-selected="false">Operations</button>
+    <button data-tab="ar" aria-selected="false">Accounts Receivable</button>
+    <a class="minor" id="people" href="/users" hidden>People</a>
+    <button class="minor" id="signout">Sign out</button>
+  </nav>
+</div></header>
+<section class="hero"><div class="wrap heroin">
+  <div class="hleft">
+    <h1 id="title">Sales</h1>
+    <div class="controls">
+      <select id="range" aria-label="Date range">
+        <option value="today">Today</option><option value="yesterday">Yesterday</option><option value="last7">Last 7 days</option><option value="last14">Last 14 days</option>
+        <option value="this_month">This month</option><option value="last_month">Last month</option><option value="ytd">Year to date</option><option value="custom">Custom dates</option>
+      </select>
+      <span class="custom" id="custom" hidden><input type="date" id="from" aria-label="From date"> to <input type="date" id="to" aria-label="To date"></span>
+      <div class="seg" role="group" aria-label="Location"><button data-k="loc" data-v="all">All locations</button><button data-k="loc" data-v="Christiansburg">Christiansburg</button><button data-k="loc" data-v="Charlottesville">Charlottesville</button></div>
+      <div class="seg" id="lineseg" role="group" aria-label="Service"><button data-k="line" data-v="all">All services</button><button data-k="line" data-v="Tree care">Tree care</button><button data-k="line" data-v="PHC">Plant health care</button></div>
+    </div>
+  </div>
+  <div class="avatar"><img id="avatar" src="lumberjack.png" alt=""></div>
+</div></section>
+<div class="wrap"><main id="main"><p class="empty">Loading the numbers…</p></main></div>
+<script src="kpi.js"></script>
+<script src="app.js"></script>
+</body></html>

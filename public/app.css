@@ -1,0 +1,62 @@
+@font-face{font-family:"Masifa";src:url("fonts/MasifaRdCn-ExtraBold.otf") format("opentype");font-weight:500 900;font-style:normal;font-display:swap}
+/* All Natural Tree Experts brand: green 2E5D2E, orange EA6C00, gold FAA300, gray B9B9B9. Same shell as the Call Desk. */
+:root{color-scheme:light;--bg:#f1f2f0;--surface:#fff;--ink:#14251a;--muted:#56635a;--line:#dfe3dc;--brand:#2e5d2e;--deep:#0f3d1a;--deeper:#0a2f13;--orange:#ea6c00;--gold:#faa300;--crit:#c9251f;
+  --display:"Masifa","Barlow Condensed","Arial Narrow","Segoe UI",system-ui,sans-serif;--body:"Barlow Semi Condensed","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.topbar{background:var(--deeper);border-bottom:1px solid rgba(255,255,255,.14)}
+.topin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;min-height:74px;padding-top:8px;padding-bottom:8px}
+.logo{height:54px;width:auto;display:block}
+.slogan{font-family:var(--display);font-style:italic;font-weight:700;font-size:24px;color:#fff;padding-left:26px;border-left:2px solid rgba(255,255,255,.45);line-height:1.6;white-space:nowrap}
+.slogan i{display:block;height:3px;background:var(--gold);border-radius:2px;margin-top:-4px}
+nav{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;margin-left:auto}
+nav button,nav a{background:none;border:0;border-bottom:4px solid transparent;padding:8px 12px 6px;color:rgba(255,255,255,.86);font:inherit;font-weight:500;font-size:17px;cursor:pointer;text-decoration:none}
+nav button:hover,nav a:hover{color:#fff}
+nav button[aria-selected="true"]{color:#fff;font-weight:700;border-bottom-color:var(--orange)}
+nav .minor{font-size:14.5px;color:rgba(255,255,255,.66)}
+.hero{background:linear-gradient(180deg,var(--deep),var(--deeper));color:#fff}
+.heroin{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 28px;padding-top:22px;overflow:hidden}
+.hleft{flex:1 1 320px;min-width:0;padding-bottom:24px;align-self:center}
+.hero h1{font-family:var(--display);font-size:40px;font-weight:700;line-height:1;margin:0 0 14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.controls select,.controls input[type=date]{font:inherit;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.8);border-radius:6px;padding:6px 10px;font-size:16px;color-scheme:dark}
+.controls select option{color:var(--ink);background:#fff}
+.custom{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;color:rgba(255,255,255,.8);font-size:15px}
+.seg{display:inline-flex;border:1.5px solid rgba(255,255,255,.8);border-radius:6px;overflow:hidden}
+.seg button{background:none;border:0;padding:6px 12px;font:inherit;font-size:15px;color:#fff;cursor:pointer}
+.seg button+button{border-left:1.5px solid rgba(255,255,255,.8)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--deep);font-weight:600}
+.hero :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.avatar{flex:0 0 auto;width:200px;height:150px;background:radial-gradient(circle at 50% 64%,var(--gold) 0,var(--orange) 55%,transparent 56%);display:flex;align-items:flex-end;justify-content:center}
+.avatar img{display:block;height:150px;width:auto}
+main{padding:22px 0 40px;display:flex;flex-direction:column;gap:18px}
+.lead{margin:0;font-size:17px}.lead b{color:var(--brand)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 10px rgba(20,37,26,.06);min-width:0}
+.tile{border-top:4px solid var(--orange);padding:16px 16px 14px;container-type:inline-size}
+.tile .label,.sub{color:var(--muted);font-size:14.5px}
+/* The number shrinks with its tile, so a long figure never runs past the edge. */
+.tile .num{display:block;font-family:var(--display);font-weight:700;font-size:34px;font-size:clamp(20px,19cqw,34px);color:var(--brand);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.1;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.row h2{margin:0}
+.row select{font:inherit;border:1px solid #cfd5cc;border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink)}
+.scroll{overflow-x:auto}.tall{max-height:400px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:15.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:14px;font-weight:600;position:sticky;top:0;background:var(--surface)}
+.r{text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14.5px;color:var(--muted);margin-bottom:8px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.chart{position:relative;min-height:240px}.chart text{fill:var(--muted);font-size:12.5px;font-family:var(--body)}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 3px 10px rgba(20,37,26,.18);border-radius:8px;padding:6px 8px;font-size:14px;white-space:nowrap}
+.tip[hidden]{display:none}
+.bars{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 12px;align-items:center;font-size:14.5px}
+.barrow{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}.bar{height:9px;border-radius:2px;min-width:1px}
+.foot{color:var(--muted);font-size:14.5px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.foot button{font:inherit;border:1px solid #cfd5cc;border-radius:8px;padding:6px 12px;background:#fff;cursor:pointer;font-weight:600}
+.alert{background:#fbdedc;border:1px solid #f0b5b1;color:#7a1814;border-radius:10px;padding:10px 14px}
+.empty{color:var(--muted);padding:14px 0}
+details.notes{color:var(--muted);font-size:14.5px}details.notes li{margin-bottom:4px}
+@media (max-width:760px){.avatar,.slogan{display:none}nav{margin-left:0}.wrap{padding:0 14px}}
+@media print{.topbar nav,.controls,.foot button{display:none}.topbar,.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
