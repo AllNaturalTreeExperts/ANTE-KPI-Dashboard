@@ -32,9 +32,9 @@ const rangeText = b => (b[0] === b[1] ? date(b[0]) : date(b[0]) + " to " + date(
 function drawSales(d) {
   const s = KPI.sales(d, filt()), t = s.total, top = s.reps.find(r => r.revenue > 0);
   return `<p class="lead">${esc(rangeText(s.b))}: ${top ? `<b>${esc(top.rep)}</b> leads with <b>${usd(top.revenue)}</b> sold.` : "no sales in this selection."}</p>
-  <div class="tiles">${tile("Sold revenue", usd(t.revenue))}${tile("Closing %", pct(t.closing), `${int(t.accepted)} of ${int(t.proposals)} proposals`)}${tile("Average ticket", usd(t.avgTicket))}${tile("Proposal margin", pct(t.margin))}${tile("PHC attachment rate", pct(t.closedPct), `${int(t.closed)} accepted of ${int(t.treeProposals)} tree proposals`)}</div>
+  <div class="tiles">${tile("Sold revenue", usd(t.revenue))}${tile("Closing %", pct(t.closing), `${int(t.won)} of ${int(t.proposals)} proposals written`)}${tile("Average ticket", usd(t.avgTicket))}${tile("Proposal margin", pct(t.margin))}${tile("PHC attachment rate", pct(t.closedPct), `${int(t.closed)} accepted of ${int(t.treeProposals)} tree proposals`)}</div>
   <div class="card"><h2>By sales rep</h2>${table([["Sales rep", r => r.rep], ["Sold revenue", r => usd(r.revenue), 1], ["Avg ticket", r => usd(r.avgTicket), 1], ["Proposals", r => int(r.proposals), 1], ["Accepted", r => int(r.accepted), 1], ["Closing %", r => pct(r.closing), 1], ["Proposal margin", r => pct(r.margin), 1], ["Tree proposals", r => int(r.treeProposals), 1], ["PHC offered", r => pct(r.offeredPct), 1], ["PHC closed", r => pct(r.closedPct), 1]], s.reps)}
-    <p class="sub">PHC offered: tree proposals grouped with a PHC proposal. PHC closed: the customer accepted the PHC. With one location chosen, only reps who sold a job there are listed.</p></div>
+    <p class="sub">Closing % goes by proposal created date; Accepted and Avg ticket go by accepted date. PHC offered: tree proposals grouped with a PHC proposal. PHC closed: the customer accepted the PHC. With one location chosen, only reps who sold a job there are listed.</p></div>
   <div class="card"><h2>Sold revenue over the selected dates</h2><div class="legend"><span><i class="sw" style="background:${GREEN}"></i>Tree care</span><span><i class="sw" style="background:${ORANGE}"></i>Plant health care</span></div><div class="chart" id="trend"></div></div>
   <div class="card"><h2>Proposal groups</h2>${table([["Group #", g => g.ref], ["Client", g => g.cl], ["Sales rep", g => g.rep], ["Proposed", g => date(g.prop), 1], ["Stage", g => g.stage], ["Group total", g => usd2(g.total), 1], ["Tree care", g => usd2(g.tree), 1], ["PHC", g => usd2(g.phc), 1], ["PHC accepted", g => (g.phcWon ? "Yes" : "No")]], s.groups, "No proposal groups written in this selection.")}</div>`;
 }
@@ -91,7 +91,7 @@ function footer() {
   <details class="notes"><summary>How each number is worked out</summary><ul>
   <li>Sold revenue: total price of jobs by the date they converted to active in SingleOps, still active, approved or completed.</li>
   <li>Accepted: jobs sold in the selected dates that came from a proposal, by accepted date, the way the SingleOps Sales Rep Report counts them. A PHC renewal has no proposal, so it adds to sold revenue but not to accepted.</li>
-  <li>Closing %: accepted divided by proposals created in the selected dates.</li>
+  <li>Closing %: of the proposals created in the selected dates, the share accepted so far, by proposal created date as SingleOps reports it. It is not Accepted divided by Proposals: Accepted goes by accepted date and can include proposals written earlier.</li>
   <li>Average ticket: sold revenue divided by accepted proposals.</li>
   <li>Proposal margin: sold price less estimated cost on the line items of jobs sold in the selected dates.</li>
   <li>PHC attachment rate: of tree care proposals created in the selected dates, the share in a proposal group where the customer accepted a priced PHC proposal. A PHC-only proposal is not an attachment.</li>
