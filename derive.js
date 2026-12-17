@@ -34,9 +34,18 @@ function derive(raw, today, from, excludeClients) {
     doneByRef[v.ref] = v.done;
     if (SOLD.includes(v.stage) && v.done >= from) visits.push({ d: v.done, crew: v.crew, loc: v.loc, line: v.line, price: v.price, bid: v.bid, actual: v.actual });
   }
+  // Job stage by ref, so a receivable can be checked against its own job's stage (a split invoice like
+  // "15768-2" shares its parent job's ref before the hyphen). Only one-time jobs are checked this way:
+  // a recurring/PHC job's "Active" stage means the program is a live, billing membership, not a proposal
+  // awaiting completion, so its invoices are never held back on that account. An invoice we can't match
+  // to a known job (a fixed or rollup invoice not tied to one job) is kept rather than guessed at.
+  const stageByRef = {};
+  all.filter(j => !j.rec).forEach(j => { if (j.ref) stageByRef[j.ref] = j.stage; });
   const invoices = [];
   for (const i of Object.values(raw.invoices || {})) {
     if (skip(i.cl) || !(i.total > 0)) continue;
+    const stage = stageByRef[i.ref] || stageByRef[String(i.ref).split("-")[0]];
+    if (stage === "Active") continue; // not yet complete or approved: by the business's own rule, not a true receivable yet.
     const d = doneByRef[i.ref] || i.invd; if (!d) continue;
     const open = i.bal > 0.005;
     if (d < from && !open) continue;

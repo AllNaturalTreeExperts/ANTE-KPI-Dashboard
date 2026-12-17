@@ -33,7 +33,11 @@ const JOBS = [
 const visit = (id, ref, o) => row(65, { 1: `<a data-visit-id="${id}"><span>${ref}</span></a>`, 8: o.op, 26: o.crew, 27: "Rep One", 34: o.done, 42: "$" + o.price + ".00", 47: o.first || "Ann", 49: o.last || "Tree", 57: String(o.bid), 58: String(o.actual), 62: "Approved" });
 const VISITS = [visit(900, "100", { op: C, crew: "Crew A | Crew B", done: "Dec 07, 2026 02:00PM", price: 6000, bid: 10, actual: 8 }), visit(901, "130-2", { op: CP, crew: "Crew C", done: "Dec 08, 2026 01:00PM", price: 300, bid: 0, actual: 0, first: "Mem", last: "Ber" }), visit(902, "102", { op: V, crew: "Crew D", done: "Dec 09, 2026 01:00PM", price: 3000, bid: 6, actual: 8, first: "Cara", last: "Ville" })];
 const inv = (ref, o) => row(22, { 1: ref, 3: o.cl, 4: o.op, 5: "Per Visit", 8: "$" + o.total + ".00", 9: "$" + o.bal + ".00", 10: "Rep One", 11: o.invd, 15: o.paid || "" });
-const INVOICES = [inv("100", { cl: "Ann Tree", op: C, total: 6000, bal: 0, invd: "2026-12-07", paid: "2026-12-07" }), inv("102", { cl: "Cara Ville", op: V, total: 3000, bal: 1000, invd: "2026-12-09" }), inv("130-2", { cl: "Mem Ber", op: CP, total: 300, bal: 0, invd: "2026-12-08", paid: "2026-12-20" })];
+// "102" belongs to job 102 (Cara Ville), which is still in "Active" stage: an open balance on a job
+// that isn't complete or approved yet, so it should never show up as a receivable. "130-2" belongs to
+// job 130, which is also "Active" but is the recurring PHC program's own in-term stage, not a pending
+// proposal, so its invoice counts as usual (and is left open here to keep an open-invoice case covered).
+const INVOICES = [inv("100", { cl: "Ann Tree", op: C, total: 6000, bal: 0, invd: "2026-12-07", paid: "2026-12-07" }), inv("102", { cl: "Cara Ville", op: V, total: 3000, bal: 1000, invd: "2026-12-09" }), inv("130-2", { cl: "Mem Ber", op: CP, total: 300, bal: 150, invd: "2026-12-08" })];
 const line = (jobRef, qty, uc, total) => row(57, { 2: "Visit", 3: String(jobRef), 15: String(qty), 25: String(uc), 28: String(total) });
 const LINES = [line(100, 30, 107, 6000), line(102, 20, 100, 3000), line(111, 20, 107, 6300), line(112, 2, 107, 910), row(57, { 2: "Fixed Invoice", 3: "112", 15: "1", 25: "", 28: "455" })];
 
@@ -96,11 +100,13 @@ function pretendSingleOps() {
     const ops = KPI.ops(data, f);
     assert.strictEqual(ops.total.production, 9300); assert.strictEqual(ops.split.phc, 300); assert.strictEqual(ops.total.efficiency, 100); assert.strictEqual(ops.crews[0].crew, "Crew A");
     assert.strictEqual(KPI.ops(data, Object.assign({}, f, { line: "PHC" })).total.production, 300);
+    assert.ok(!data.invoices.some(i => i.ref === "102")); // job 102 is Active, not Approved/Completed: never a receivable
     const ar = KPI.ar(data, f);
-    assert.strictEqual(ar.totalAr, 1000); assert.strictEqual(ar.invoices, 3); assert.strictEqual(ar.sameDay, 33.3); assert.strictEqual(ar.unpaid, 1);
-    assert.strictEqual(KPI.ar(data, Object.assign({}, f, { loc: "Christiansburg" })).totalAr, 0);
-    assert.strictEqual(KPI.ar(data, Object.assign({}, f, { range: "today" })).totalAr, 0); // the open invoice is dated the 9th, outside "today"
-    assert.strictEqual(KPI.ar(data, Object.assign({}, f, { line: "PHC" })).totalAr, 0); // the open invoice is Tree care, not PHC
+    assert.strictEqual(ar.totalAr, 150); assert.strictEqual(ar.invoices, 2); assert.strictEqual(ar.sameDay, 50); assert.strictEqual(ar.unpaid, 1);
+    assert.deepStrictEqual(ar.open.map(i => i.ref), ["130-2"]);
+    assert.strictEqual(KPI.ar(data, Object.assign({}, f, { loc: "Charlottesville" })).totalAr, 0); // the open invoice is in Christiansburg
+    assert.strictEqual(KPI.ar(data, Object.assign({}, f, { range: "today" })).totalAr, 0); // the open invoice is dated the 8th, outside "today"
+    assert.strictEqual(KPI.ar(data, Object.assign({}, f, { line: "Tree care" })).totalAr, 0); // the open invoice is PHC, not Tree care
     if (process.env.FIXTURE_OUT) require("fs").writeFileSync(process.env.FIXTURE_OUT, JSON.stringify(Object.assign(data, { meta: Object.assign(data.meta, { pulledAt: "2026-12-14T15:00:00Z", everyMinutes: 30 }) })));
     console.log("All checks passed.");
   } finally { srv.close(); }
