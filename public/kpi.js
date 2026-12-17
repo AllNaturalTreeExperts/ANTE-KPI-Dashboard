@@ -69,10 +69,11 @@
   }
 
   function ar(data, f) {
-    const today = data.meta.today, b = bounds(f, today), inv = data.invoices.filter(i => byLoc(i, f));
-    const open = inv.filter(i => i.bal > 0 && i.d <= today).sort((x, y) => (x.d < y.d ? -1 : 1)).map(i => Object.assign({ days: Math.round((at(today) - at(i.d)) / 864e5) }, i));
-    const later = inv.filter(i => i.bal > 0 && i.d > today);
-    const sel = inv.filter(i => inR(i.d, b)), paid = sel.filter(i => !(i.bal > 0) && i.paid);
+    const today = data.meta.today, b = bounds(f, today), inv = data.invoices.filter(i => byLoc(i, f) && byLine(i, f));
+    const sel = inv.filter(i => inR(i.d, b));
+    const open = sel.filter(i => i.bal > 0 && i.d <= today).sort((x, y) => (x.d < y.d ? -1 : 1)).map(i => Object.assign({ days: Math.round((at(today) - at(i.d)) / 864e5) }, i));
+    const later = sel.filter(i => i.bal > 0 && i.d > today);
+    const paid = sel.filter(i => !(i.bal > 0) && i.paid);
     const weekEnd = d => { const x = at(d); x.setDate(x.getDate() + (6 - ((x.getDay() + 6) % 7))); return iso(x); };
     const sameDay = paid.filter(i => i.paid <= i.d).length, sameWeek = paid.filter(i => i.paid <= weekEnd(i.d)).length, within7 = paid.filter(i => (at(i.paid) - at(i.d)) / 864e5 <= 7).length;
     return { b, open, totalAr: sum(open, i => i.bal), later: sum(later, i => i.bal), laterCount: later.length, invoices: sel.length, unpaid: sel.filter(i => i.bal > 0).length, sameDay: pc(sameDay, sel.length), sameWeek: pc(sameWeek, sel.length), within7: pc(within7, sel.length) };

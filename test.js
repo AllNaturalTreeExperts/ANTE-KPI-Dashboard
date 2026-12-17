@@ -99,6 +99,8 @@ function pretendSingleOps() {
     const ar = KPI.ar(data, f);
     assert.strictEqual(ar.totalAr, 1000); assert.strictEqual(ar.invoices, 3); assert.strictEqual(ar.sameDay, 33.3); assert.strictEqual(ar.unpaid, 1);
     assert.strictEqual(KPI.ar(data, Object.assign({}, f, { loc: "Christiansburg" })).totalAr, 0);
+    assert.strictEqual(KPI.ar(data, Object.assign({}, f, { range: "today" })).totalAr, 0); // the open invoice is dated the 9th, outside "today"
+    assert.strictEqual(KPI.ar(data, Object.assign({}, f, { line: "PHC" })).totalAr, 0); // the open invoice is Tree care, not PHC
     if (process.env.FIXTURE_OUT) require("fs").writeFileSync(process.env.FIXTURE_OUT, JSON.stringify(Object.assign(data, { meta: Object.assign(data.meta, { pulledAt: "2026-12-14T15:00:00Z", everyMinutes: 30 }) })));
     console.log("All checks passed.");
   } finally { srv.close(); }

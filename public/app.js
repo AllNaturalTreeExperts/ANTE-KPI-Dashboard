@@ -82,8 +82,8 @@ function drawOps(d) {
 function drawAr(d) {
   const a = KPI.ar(d, filt());
   return `<div class="tiles">${tile("Total accounts receivable", usd2(a.totalAr), `${int(a.open.length)} open invoices`)}${tile("Paid same day", pct(a.sameDay))}${tile("Paid within the same week", pct(a.sameWeek))}${tile("Paid within 7 days", pct(a.within7))}${tile("Jobs invoiced", int(a.invoices), `${int(a.unpaid)} still unpaid`)}</div>
-  <div class="card"><h2>Jobs not paid in the week they were completed</h2>${table([["Job #", i => i.ref], ["Client", i => i.cl], ["Location", i => i.loc], ["Completed", i => date(i.d), 1], ["Days open", i => int(i.days), 1], ["Invoice total", i => usd2(i.total), 1], ["Balance due", i => usd2(i.bal), 1], ["Sales rep", i => i.rep]], a.open, "Nothing is owed for this location.")}
-    <p class="sub">Every invoice with a balance, oldest first. Weeks run Monday to Sunday. Total receivables counts invoices dated through today${a.laterCount ? `; another ${usd2(a.later)} on ${int(a.laterCount)} invoices dated later is left out` : ""}. The payment-speed tiles follow the date range; the total and this list are as of now.</p></div>`;
+  <div class="card"><h2>Jobs not paid in the week they were completed</h2>${table([["Job #", i => i.ref], ["Client", i => i.cl], ["Location", i => i.loc], ["Completed", i => date(i.d), 1], ["Days open", i => int(i.days), 1], ["Invoice total", i => usd2(i.total), 1], ["Balance due", i => usd2(i.bal), 1], ["Sales rep", i => i.rep]], a.open, "Nothing is owed for this selection.")}
+    <p class="sub">Every invoice with a balance, oldest first, among invoices dated in the selected range. Weeks run Monday to Sunday.${a.laterCount ? ` Another ${usd2(a.later)} on ${int(a.laterCount)} invoices dated later in the range is left out of "Total accounts receivable" until it's due.` : ""} All five tiles and this list follow the date range, location and service you've selected above.</p></div>`;
 }
 function footer() {
   const m = feed && feed.meta, when = m && m.pulledAt ? new Date(m.pulledAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : null, manager = me && me.role !== "viewer";
@@ -103,7 +103,7 @@ function draw() {
   $$("#nav button[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === view.tab)));
   $("#title").textContent = TITLES[view.tab]; $("#avatar").src = view.tab === "phc" ? "doctor.png" : "lumberjack.png";
   $("#range").value = view.range; $("#custom").hidden = view.range !== "custom"; $("#from").value = view.from; $("#to").value = view.to;
-  $("#lineseg").hidden = view.tab !== "sales" && view.tab !== "ops";
+  $("#lineseg").hidden = view.tab !== "sales" && view.tab !== "ops" && view.tab !== "ar";
   $$(".seg button").forEach(b => b.setAttribute("aria-pressed", String(view[b.dataset.k] === b.dataset.v)));
   if (!feed) { $("#main").innerHTML = `<p class="empty">The first pull from SingleOps hasn't finished yet. This page fills in by itself once it has.</p>${footer()}`; return; }
   $("#main").innerHTML = ({ sales: drawSales, phc: drawPhc, ops: drawOps, ar: drawAr })[view.tab](feed) + footer();
@@ -111,7 +111,7 @@ function draw() {
   const rn = $("#renew"); if (rn) rn.value = view.renew;
 }
 // The filter the numbers use: the view, with the service toggle switched off on tabs that don't show one.
-const filt = () => Object.assign({}, view, { line: view.tab === "sales" || view.tab === "ops" ? view.line : "all" });
+const filt = () => Object.assign({}, view, { line: view.tab === "sales" || view.tab === "ops" || view.tab === "ar" ? view.line : "all" });
 
 async function load() {
   const j = await api("GET", "/api/data"); feed = j.data; sync = j.status; draw();
