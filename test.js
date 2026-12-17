@@ -87,6 +87,11 @@ function pretendSingleOps() {
     const sales = KPI.sales(data, f), tot = sales.total;
     assert.strictEqual(tot.revenue, 6000 + 3000 + 6300 + 910); assert.strictEqual(tot.tickets, 3); // the group counts once
     assert.strictEqual(tot.proposals, 7); assert.strictEqual(tot.accepted, 4);
+    assert.strictEqual(tot.avgTicket, (6000 + 3000 + 6300 + 910) / 4); // sold revenue over accepted proposals
+    // a PHC renewal has no proposal: its revenue counts, but it is not an accepted proposal
+    const renew = { jobs: [{ rep: "R", loc: "Christiansburg", line: "PHC", price: 500, prop: null, sold: "2026-12-08", xt: 0 }, { rep: "R", loc: "Christiansburg", line: "Tree care", price: 1500, prop: "2026-11-20", sold: "2026-12-09", xt: 0 }], groups: [], meta: { today: "2026-12-14" } };
+    const rt = KPI.sales(renew, f).total;
+    assert.strictEqual(rt.revenue, 2000); assert.strictEqual(rt.accepted, 1); assert.strictEqual(rt.avgTicket, 2000); assert.strictEqual(rt.proposals, 0);
     assert.strictEqual(tot.treeProposals, 5); assert.strictEqual(tot.offered, 2); assert.strictEqual(tot.closed, 1); assert.strictEqual(tot.closedPct, 20); assert.strictEqual(tot.offeredPct, 40);
     assert.strictEqual(tot.margin, Math.round(((16210 - (3210 + 2000 + 2140 + 214)) / 16210) * 1000) / 10);
     assert.deepStrictEqual(KPI.sales(data, Object.assign({}, f, { loc: "Charlottesville" })).reps.map(r => r.rep), ["Rep Three"]); // only reps who sold there

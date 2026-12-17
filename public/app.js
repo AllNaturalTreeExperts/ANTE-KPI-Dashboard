@@ -90,8 +90,9 @@ function footer() {
   return `${sync && sync.error ? `<div class="alert">${esc(sync.error)}</div>` : ""}<div class="foot"><span>${when ? `Last pulled from SingleOps ${esc(when)}. Refreshes every ${m.everyMinutes || 30} minutes.` : "Nothing has been pulled from SingleOps yet."}${sync && sync.state === "running" ? ` Pulling now: ${esc(sync.step || "working")}…` : ""}</span>${manager ? '<button id="syncnow">Sync now</button>' : ""}</div>
   <details class="notes"><summary>How each number is worked out</summary><ul>
   <li>Sold revenue: total price of jobs by the date they converted to active in SingleOps, still active, approved or completed.</li>
-  <li>Closing %: accepted proposals divided by proposals created in the selected dates, by proposal date.</li>
-  <li>Average ticket: sold revenue divided by tickets. A proposal group with one signature is one ticket.</li>
+  <li>Accepted: jobs sold in the selected dates that came from a proposal, by accepted date, the way the SingleOps Sales Rep Report counts them. A PHC renewal has no proposal, so it adds to sold revenue but not to accepted.</li>
+  <li>Closing %: accepted divided by proposals created in the selected dates.</li>
+  <li>Average ticket: sold revenue divided by accepted proposals.</li>
   <li>Proposal margin: sold price less estimated cost on the line items of jobs sold in the selected dates.</li>
   <li>PHC attachment rate: of tree care proposals created in the selected dates, the share in a proposal group where the customer accepted a priced PHC proposal. A PHC-only proposal is not an attachment.</li>
   <li>Active PHC member: a client with a recurring PHC job in the Active stage whose term has not ended. Monthly recurring revenue is each member's current program value divided by 12.</li>

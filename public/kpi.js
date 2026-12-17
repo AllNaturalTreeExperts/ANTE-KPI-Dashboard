@@ -27,11 +27,13 @@
   function salesAgg(rows, b, f) {
     let rev = 0, jobs = 0, xt = 0, cost = 0, basis = 0, props = 0, acc = 0, tree = 0, offered = 0, closed = 0;
     for (const r of rows) {
-      if (inR(r.sold, b)) { rev += r.price; jobs++; xt += r.xt; if (r.cost != null) { cost += r.cost; basis += r.price; } }
-      if (inR(r.prop, b)) { props++; acc += r.won; if (r.line === "Tree care") { tree++; offered += r.att; closed += r.attWon; } }
+      // Accepted follows the acceptance date, as SingleOps' Sales Rep Report does: a job sold in the range that
+      // came from a proposal. A PHC renewal has no proposal, so it adds revenue but is not an accepted proposal.
+      if (inR(r.sold, b)) { rev += r.price; jobs++; xt += r.xt; if (r.prop) acc++; if (r.cost != null) { cost += r.cost; basis += r.price; } }
+      if (inR(r.prop, b)) { props++; if (r.line === "Tree care") { tree++; offered += r.att; closed += r.attWon; } }
     }
     const tickets = jobs - (f.line === "all" ? xt : 0);
-    return { revenue: rev, sold: jobs, tickets, avgTicket: tickets ? rev / tickets : null, proposals: props, accepted: acc, closing: pc(acc, props), margin: basis ? pc(basis - cost, basis) : null, treeProposals: tree, offered, closed, offeredPct: pc(offered, tree), closedPct: pc(closed, tree) };
+    return { revenue: rev, sold: jobs, tickets, avgTicket: acc ? rev / acc : null, proposals: props, accepted: acc, closing: pc(acc, props), margin: basis ? pc(basis - cost, basis) : null, treeProposals: tree, offered, closed, offeredPct: pc(offered, tree), closedPct: pc(closed, tree) };
   }
   function sales(data, f) {
     const b = bounds(f, data.meta.today), rows = data.jobs.filter(r => byLoc(r, f) && byLine(r, f));
